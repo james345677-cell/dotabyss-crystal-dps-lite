@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<AssemblyName>AbyssSniff</AssemblyName>
+		<GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+		<TargetFramework>net6.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+		<CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+
+		<!-- 預設抓取上一層或同層的 BepInEx 資料夾（若放在其他位置，只需修改下方這一行遊戲路徑即可） -->
+		<GameDir Condition="Exists('$(MSBuildProjectDirectory)\BepInEx')">$(MSBuildProjectDirectory)</GameDir>
+		<GameDir Condition="'$(GameDir)' == '' And Exists('$(MSBuildProjectDirectory)\..\BepInEx')">$(MSBuildProjectDirectory)\..</GameDir>
+		<GameDir Condition="'$(GameDir)' == ''">D:\GAMES\dotabyss_x_cl</GameDir>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- 只編譯水晶自動施放與 DPS 統計核心檔案 -->
+		<Compile Remove="**\*.cs" />
+		<Compile Include="AbyssSniff\Plugin.cs" />
+		<Compile Include="AbyssSniff.Patches\DpsOverlay.cs" />
+		<Compile Include="AbyssSniff.Patches\DpsProbePatch.cs" />
+		<Compile Include="AbyssSniff.Patches\HookProfiler.cs" />
+		<Compile Include="AbyssSniff.Reroll\ForceChainAuto.cs" />
+		<Compile Include="AbyssSniff.Reroll\RerollToggles.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- 自動載入遊戲目錄下的 BepInEx 核心與 Interop 組件 -->
+		<Reference Include="$(GameDir)\BepInEx\core\*.dll" Exclude="$(GameDir)\BepInEx\core\dobby.dll">
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="$(GameDir)\BepInEx\interop\*.dll">
+			<Private>false</Private>
+		</Reference>
+	</ItemGroup>
+</Project>
